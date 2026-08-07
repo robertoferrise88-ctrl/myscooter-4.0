@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b10">
+
+<title>My Scooter – Dashboard</title>
+
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 50% 0%, #182536 0%, #080b10 45%, #050608 100%);
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: rgba(0, 150, 255, 0.08);
+    filter: blur(100px);
+    pointer-events: none;
+}
+
+.app {
+    width: 100%;
+    max-width: 560px;
+    margin: auto;
+    padding: 25px 18px 40px;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: #121922;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 25px rgba(0,150,255,.12);
+}
+
+.logo-text h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: 1px;
+}
+
+.logo-text p {
+    margin: 4px 0 0;
+    color: #718096;
+    font-size: 11px;
+}
+
+.connection-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #555;
+    box-shadow: 0 0 12px #555;
+}
+
+/* SPEED */
+
+.speed-card {
+    position: relative;
+    overflow: hidden;
+    background: rgba(18,24,32,.82);
+    border: 1px solid #27313d;
+    border-radius: 28px;
+    padding: 28px 25px;
+    margin-bottom: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+
+.speed-card::after {
+    content: "";
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(0,140,255,.08);
+    filter: blur(25px);
+}
+
+.label {
+    color: #7890a8;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.speed-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 8px;
+}
+
+.speed {
+    font-size: 82px;
+    line-height: .95;
+    font-weight: 800;
+    letter-spacing: -5px;
+}
+
+.speed-unit {
+    color: #7890a8;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 20px;
+    padding: 9px 13px;
+    border-radius: 12px;
+    background: #151d26;
+    color: #8da0b5;
+    font-size: 12px;
+}
+
+.status-circle {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #64748b;
+}
+
+/* BATTERY */
+
+.battery-card {
+    background: rgba(18,24,32,.82);
+    border: 1px solid #27313d;
+    border-radius: 22px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.battery-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.battery-value {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.battery-bar {
+    width: 100%;
+    height: 12px;
+    margin-top: 18px;
+    background: #252e38;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.battery-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #24a7ff, #62e6c5);
+    box-shadow: 0 0 15px rgba(36,167,255,.4);
+    transition: width .5s ease;
+}
+
+/* CARDS */
+
+.cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: rgba(18,24,32,.82);
+    border: 1px solid #27313d;
+    border-radius: 22px;
+    padding: 20px;
+}
+
+.card-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 11px;
+    background: #161f29;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.card-value {
+    margin-top: 7px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* CONTROLS */
+
+.section-title {
+    color: #7890a8;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: bold;
+    margin: 25px 0 12px;
+}
+
+.control {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(18,24,32,.82);
+    border: 1px solid #27313d;
+    border-radius: 18px;
+    padding: 17px;
+    margin-bottom: 12px;
+}
+
+.control-left {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.control-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #161f29;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.control-name {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.control-info {
+    color: #728196;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* SWITCH */
+
+.switch {
+    width: 52px;
+    height: 29px;
+    border-radius: 30px;
+    background: #252d36;
+    position: relative;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    width: 23px;
+    height: 23px;
+    top: 3px;
+    left: 3px;
+    background: #8b98a6;
+    border-radius: 50%;
+    transition: .25s;
+}
+
+.switch.active {
+    background: #1688ff;
+    box-shadow: 0 0 18px rgba(22,136,255,.35);
+}
+
+.switch.active::after {
+    left: 26px;
+    background: white;
+}
+
+/* MODES */
+
+.modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.mode {
+    padding: 15px;
+    text-align: center;
+    border-radius: 15px;
+    background: #141b23;
+    border: 1px solid #27313d;
+    color: #8190a1;
+    cursor: pointer;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.mode.active {
+    background: rgba(22,136,255,.13);
+    border-color: #1688ff;
+    color: white;
+    box-shadow: 0 0 18px rgba(22,136,255,.12);
+}
+
+/* BUTTONS */
+
+button {
+    width: 100%;
+    border: none;
+    padding: 17px;
+    border-radius: 17px;
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.connect {
+    background: white;
+    color: #080b10;
+    box-shadow: 0 10px 30px rgba(255,255,255,.08);
+}
+
+.qr {
+    background: #151d26;
+    color: white;
+    border: 1px solid #27313d;
+}
+
+.disconnect {
+    background: #11161c;
+    color: #8190a1;
+    border: 1px solid #202933;
+}
+
+/* QR */
+
+#qr-reader {
+    display: none;
+    margin-top: 15px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #111;
+}
+
+.error {
+    color: #ff5c70;
+    font-size: 13px;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.back {
+    display: block;
+    text-align: center;
+    margin-top: 25px;
+    color: #718096;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.back:hover {
+    color: white;
+}
+
+/* MOBILE */
+
+@media(max-width: 420px) {
+
+    .speed {
+        font-size: 70px;
+    }
+
+    .app {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div class="logo">
+
+            <div class="logo-icon">
+                🛴
+            </div>
+
+            <div class="logo-text">
+                <h1>MY SCOOTER</h1>
+                <p>XIAOMI SCOOTER DASHBOARD</p>
+            </div>
+
+        </div>
+
+        <div class="connection-dot" id="connectionDot"></div>
+
+    </div>
+
+
+    <!-- SPEED -->
+
+    <div class="speed-card">
+
+        <div class="label">
+            GESCHWINDIGKEIT
+        </div>
+
+        <div class="speed-row">
+
+            <div class="speed" id="speed">
+                0.0
+            </div>
+
+            <div class="speed-unit">
+                km/h
+            </div>
+
+        </div>
+
+        <div class="status">
+
+            <div class="status-circle" id="statusCircle"></div>
+
+            <span id="status">
+                Nicht verbunden
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- BATTERY -->
+
+    <div class="battery-card">
+
+        <div class="battery-top">
+
+            <div class="label">
+                AKKU
+            </div>
+
+            <div class="battery-value">
+                <span id="battery">--</span> %
+            </div>
+
+        </div>
+
+        <div class="battery-bar">
+
+            <div class="battery-fill" id="batteryFill"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- INFO -->
+
+    <div class="cards">
+
+        <div class="card">
+
+            <div class="card-icon">
+                📍
+            </div>
+
+            <div class="label">
+                DISTANZ
+            </div>
+
+            <div class="card-value" id="distance">
+                -- km
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-icon">
+                ⚡
+            </div>
+
+            <div class="label">
+                STATUS
+            </div>
+
+            <div class="card-value" id="online">
+                OFFLINE
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SCOOTER CONTROLS -->
+
+    <div class="section-title">
+        SCOOTER
+    </div>
+
+
+    <!-- LIGHT -->
+
+    <div class="control">
+
+        <div class="control-left">
+
+            <div class="control-icon">
+                💡
+            </div>
+
+            <div>
+
+                <div class="control-name">
+                    Licht
+                </div>
+
+                <div class="control-info" id="lightText">
+                    Aus
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="switch" id="lightSwitch" onclick="toggleLight()"></div>
+
+    </div>
+
+
+    <!-- MODE -->
+
+    <div class="control">
+
+        <div class="control-left">
+
+            <div class="control-icon">
+                🚀
+            </div>
+
+            <div>
+
+                <div class="control-name">
+                    Fahrmodus
+                </div>
+
+                <div class="control-info" id="modeText">
+                    Drive
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="modes">
+
+        <div class="mode active" id="driveMode" onclick="setMode('Drive')">
+            🚶 Drive
+        </div>
+
+        <div class="mode" id="sportMode" onclick="setMode('Sport')">
+            🚀 Sport
+        </div>
+
+    </div>
+
+
+    <!-- CONNECTION -->
+
+    <div class="section-title">
+        VERBINDUNG
+    </div>
+
+
+    <button class="qr" onclick="startQRScanner()">
+        📷 QR-Code scannen
+    </button>
+
+    <div id="qr-reader"></div>
+
+
+    <button class="connect" onclick="connectScooter()">
+        🔵 Scooter verbinden
+    </button>
+
+
+    <button class="disconnect" onclick="disconnectScooter()">
+        ⏹ Trennen
+    </button>
+
+
+    <div class="error" id="error"></div>
+
+
+    <a class="back" href="index.html">
+        ← Zurück zur Startseite
+    </a>
+
+</div>
+
+
+<script>
+
+let bluetoothDevice = null;
+let qrScanner = null;
+let scooterQR = null;
+
+let lightOn = false;
+let currentMode = "Drive";
+
+
+/* =========================
+   LICHT
+========================= */
+
+function toggleLight() {
+
+    lightOn = !lightOn;
+
+    const switchElement =
+        document.getElementById("lightSwitch");
+
+    const text =
+        document.getElementById("lightText");
+
+    if (lightOn) {
+
+        switchElement.classList.add("active");
+
+        text.innerText = "An";
+
+    } else {
+
+        switchElement.classList.remove("active");
+
+        text.innerText = "Aus";
+    }
+
+}
+
+
+/* =========================
+   FAHRMODUS
+========================= */
+
+function setMode(mode) {
+
+    currentMode = mode;
+
+    document.getElementById("modeText").innerText =
+        mode;
+
+    document.getElementById("driveMode")
+        .classList.remove("active");
+
+    document.getElementById("sportMode")
+        .classList.remove("active");
+
+
+    if (mode === "Drive") {
+
+        document.getElementById("driveMode")
+            .classList.add("active");
+
+    }
+
+    if (mode === "Sport") {
+
+        document.getElementById("sportMode")
+            .classList.add("active");
+
+    }
+
+}
+
+
+/* =========================
+   QR SCANNER
+========================= */
+
+function startQRScanner() {
+
+    const reader =
+        document.getElementById("qr-reader");
+
+    reader.style.display = "block";
+
+    if (qrScanner) {
+        return;
+    }
+
+    qrScanner =
+        new Html5Qrcode("qr-reader");
+
+
+    qrScanner.start(
+
+        {
+            facingMode: "environment"
+        },
+
+        {
+            fps: 10,
+
+            qrbox: {
+                width: 250,
+                height: 250
+            }
+        },
+
+        function(decodedText) {
+
+            scooterQR = decodedText;
+
+            document.getElementById("status").innerText =
+                "QR-Code erkannt";
+
+            stopQRScanner();
+
+        },
+
+        function(errorMessage) {
+            // ignorieren
+        }
+
+    ).catch(function(error) {
+
+        document.getElementById("error").innerText =
+            "Kamera konnte nicht geöffnet werden.";
+
+    });
+
+}
+
+
+/* =========================
+   QR STOP
+========================= */
+
+function stopQRScanner() {
+
+    if (!qrScanner) {
+        return;
+    }
+
+    qrScanner.stop()
+        .then(function() {
+
+            qrScanner.clear();
+
+            qrScanner = null;
+
+            document.getElementById("qr-reader")
+                .style.display = "none";
+
+        });
+
+}
+
+
+/* =========================
+   BLUETOOTH
+========================= */
+
+async function connectScooter() {
+
+    document.getElementById("error").innerText = "";
+
+    if (!navigator.bluetooth) {
+
+        document.getElementById("status").innerText =
+            "Bluetooth nicht unterstützt";
+
+        return;
+    }
+
+
+    try {
+
+        document.getElementById("status").innerText =
+            "Bluetooth-Geräte werden gesucht...";
+
+        document.getElementById("online").innerText =
+            "SUCHE";
+
+
+        bluetoothDevice =
+            await navigator.bluetooth.requestDevice({
+
+                acceptAllDevices: true
+
+            });
+
+
+        const name =
+            bluetoothDevice.name || "Unbekanntes Gerät";
+
+
+        document.getElementById("status").innerText =
+            "Gerät gefunden";
+
+        document.getElementById("online").innerText =
+            "GEFUNDEN";
+
+        document.getElementById("connectionDot").style.background =
+            "#32d583";
+
+        document.getElementById("connectionDot").style.boxShadow =
+            "0 0 15px #32d583";
+
+
+        console.log("Bluetooth-Gerät:", bluetoothDevice);
+
+        console.log("QR-ID:", scooterQR);
+
+    }
+
+    catch(error) {
+
+        console.log(error);
+
+        document.getElementById("status").innerText =
+            "Verbindung abgebrochen";
+
+        document.getElementById("online").innerText =
+            "OFFLINE";
+
+        document.getElementById("connectionDot").style.background =
+            "#555";
+
+        document.getElementById("connectionDot").style.boxShadow =
+            "0 0 12px #555";
+
+        document.getElementById("error").innerText =
+            error.message ||
+            "Bluetooth-Verbindung fehlgeschlagen.";
+
+    }
+
+}
+
+
+/* =========================
+   TRENNEN
+========================= */
+
+function disconnectScooter() {
+
+    bluetoothDevice = null;
+
+    document.getElementById("status").innerText =
+        "Nicht verbunden";
+
+    document.getElementById("online").innerText =
+        "OFFLINE";
+
+    document.getElementById("connectionDot").style.background =
+        "#555";
+
+    document.getElementById("connectionDot").style.boxShadow =
+        "0 0 12px #555";
+
+    document.getElementById("error").innerText =
+        "";
+
+}
+
+
+/* =========================
+   TESTWERTE
+========================= */
+
+let testSpeed = 0;
+
+setInterval(function() {
+
+    document.getElementById("speed").innerText =
+        testSpeed.toFixed(1);
+
+}, 1000);
+
+</script>
+
+</body>
+</html>
